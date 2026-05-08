@@ -1,0 +1,189 @@
+// Prisma schema for Gym Management
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  TRAINER
+  CLIENT
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+  ONLINE
+}
+
+enum AttendanceMethod {
+  MANUAL
+  QR
+}
+
+enum PlannedVisitStatus {
+  PLANNED
+  COMPLETED
+  MISSED
+  CANCELLED
+}
+
+model User {
+  id              String   @id @default(uuid())
+  name            String
+  email           String   @unique
+  password        String
+  role            Role
+  phone           String?
+  profileImageUrl String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  member          Member?
+  trainerClasses  GymClass[] @relation("TrainerClasses")
+  trainerWorkouts Workout[]  @relation("TrainerWorkouts")
+
+  @@map("users")
+}
+
+model Member {
+  id               String            @id @default(uuid())
+  userId           String            @unique
+  membershipPlanId String
+  startDate        DateTime
+  endDate          DateTime
+  status           MembershipStatus  @default(ACTIVE)
+
+  user             User              @relation(fields: [userId], references: [id])
+  membershipPlan   MembershipPlan    @relation(fields: [membershipPlanId], references: [id])
+  payments         Payment[]
+  bookings         Booking[]
+  workouts         Workout[]
+  attendance       Attendance[]
+  plannedVisits    PlannedVisit[]
+
+  @@map("members")
+}
+
+model MembershipPlan {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  price        Float
+  durationDays Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  members      Member[]
+
+  @@map("membership_plans")
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  memberId      String
+  amount        Float
+  paymentDate   DateTime
+  paymentMethod PaymentMethod
+  createdAt     DateTime      @default(now())
+
+  member        Member        @relation(fields: [memberId], references: [id])
+
+  @@map("payments")
+}
+
+model GymClass {
+  id        String   @id @default(uuid())
+  name      String
+  trainerId String
+  startTime DateTime
+  capacity  Int
+  createdAt DateTime @default(now())
+
+  trainer   User     @relation("TrainerClasses", fields: [trainerId], references: [id])
+  bookings  Booking[]
+
+  @@map("classes")
+}
+
+model Booking {
+  id        String   @id @default(uuid())
+  classId   String
+  memberId  String
+  createdAt DateTime @default(now())
+
+  gymClass  GymClass @relation(fields: [classId], references: [id])
+  member    Member   @relation(fields: [memberId], references: [id])
+
+  @@unique([classId, memberId])
+  @@map("bookings")
+}
+
+model Workout {
+  id          String   @id @default(uuid())
+  trainerId   String
+  memberId    String
+  name        String
+  description String?
+  date        DateTime
+  createdAt   DateTime @default(now())
+
+  trainer     User     @relation("TrainerWorkouts", fields: [trainerId], references: [id])
+  member      Member   @relation(fields: [memberId], references: [id])
+  exercises   WorkoutExercise[]
+
+  @@map("workouts")
+}
+
+model WorkoutExercise {
+  id        String  @id @default(uuid())
+  workoutId String
+  name      String
+  sets      Int?
+  reps      Int?
+  weight    Float?
+  completed Boolean @default(false)
+
+  workout   Workout @relation(fields: [workoutId], references: [id])
+
+  @@map("workout_exercises")
+}
+
+model Attendance {
+  id          String           @id @default(uuid())
+  memberId    String
+  date        DateTime
+  checkInTime DateTime
+  method      AttendanceMethod @default(MANUAL)
+
+  member      Member           @relation(fields: [memberId], references: [id])
+
+  @@map("attendance")
+}
+
+model PlannedVisit {
+  id               String             @id @default(uuid())
+  memberId         String
+  plannedStartTime DateTime
+  plannedEndTime   DateTime?
+  status           PlannedVisitStatus @default(PLANNED)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  member           Member             @relation(fields: [memberId], references: [id])
+
+  @@index([memberId, plannedStartTime])
+  @@index([plannedStartTime, status])
+  @@map("planned_visits")
+}

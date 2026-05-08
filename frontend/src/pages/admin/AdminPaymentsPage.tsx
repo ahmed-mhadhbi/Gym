@@ -1,0 +1,70 @@
+﻿import React from "react";
+import { AppLayout } from "../../components/layout/AppLayout";
+import { adminNav } from "./adminNav";
+import { Button } from "../../components/ui/Button";
+import { apiRequest } from "../../services/api";
+import { useQuery } from "@tanstack/react-query";
+import { Payment } from "../../types/models";
+
+interface PaymentResponse {
+  items: Payment[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+const AdminPaymentsPage: React.FC = () => {
+  const { data } = useQuery({
+    queryKey: ["payments"],
+    queryFn: () => apiRequest<PaymentResponse>("/payments")
+  });
+
+  const payments = data?.items ?? [];
+
+  return (
+    <AppLayout title="Payments" subtitle="Track revenue and payment methods" navItems={adminNav}>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold">Recent Payments</h3>
+          <div className="flex gap-2">
+            <Button variant="outline">Export CSV</Button>
+            <Button>Record Payment</Button>
+          </div>
+        </div>
+        <div className="overflow-x-auto rounded-2xl border border-border">
+          <table className="min-w-full text-sm">
+            <thead className="bg-muted text-left">
+              <tr>
+                <th className="px-4 py-3">Payment ID</th>
+                <th className="px-4 py-3">Member</th>
+                <th className="px-4 py-3">Amount</th>
+                <th className="px-4 py-3">Date</th>
+                <th className="px-4 py-3">Method</th>
+              </tr>
+            </thead>
+            <tbody>
+              {payments.map((payment) => (
+                <tr key={payment.id} className="border-t border-border">
+                  <td className="px-4 py-3">{payment.id.slice(0, 8)}</td>
+                  <td className="px-4 py-3">{payment.memberId.slice(0, 6)}</td>
+                  <td className="px-4 py-3">${payment.amount.toFixed(2)}</td>
+                  <td className="px-4 py-3">{new Date(payment.paymentDate).toLocaleDateString()}</td>
+                  <td className="px-4 py-3">{payment.paymentMethod}</td>
+                </tr>
+              ))}
+              {payments.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-6 text-center text-mutedForeground">
+                    No payments recorded yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </AppLayout>
+  );
+};
+
+export default AdminPaymentsPage;
