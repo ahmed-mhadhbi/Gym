@@ -7,6 +7,7 @@ import { ChartCard } from "../../components/charts/ChartCard";
 import { apiRequest } from "../../services/api";
 import { Card, CardDescription, CardTitle } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
+import { SmartSuggestionCard } from "../../components/smart/SmartGymUI";
 
 interface DashboardResponse {
   metrics: {
@@ -136,7 +137,7 @@ const AdminDashboardPage: React.FC = () => {
   const isFallback = !data;
 
   return (
-    <AppLayout title="Admin Overview" subtitle="Operational insights and growth analytics" navItems={adminNav}>
+    <AppLayout title="Owner Dashboard" subtitle="What is happening now, what to fix, and what action to take" navItems={adminNav}>
       <div className="space-y-6">
         {isFallback ? (
           <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-700">
@@ -144,16 +145,20 @@ const AdminDashboardPage: React.FC = () => {
           </div>
         ) : null}
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Inside Now" value={smartDashboard.data?.now.peopleInside ?? "..."} accent="primary" />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Card className="bg-slate-950 text-white">
+            <p className="text-xs uppercase tracking-[0.18em] text-white/55">People Inside Now</p>
+            <p className="mt-3 text-5xl font-semibold leading-none text-primary">{smartDashboard.data?.now.peopleInside ?? "..."}</p>
+            <p className="mt-3 text-sm text-white/65">Live floor pressure</p>
+          </Card>
           <Card>
             <p className="text-xs uppercase tracking-[0.2em] text-mutedForeground">Current Crowd</p>
             <div className="mt-4">
               <StatusBadge status={smartDashboard.data?.now.status ?? "LOW"} />
             </div>
           </Card>
-          <StatCard label="Busiest Hour Today" value={smartDashboard.data?.today.worstTime?.label ?? "..."} accent="secondary" />
-          <StatCard label="Quietest Hour Today" value={smartDashboard.data?.today.bestTime?.label ?? "..."} accent="accent" />
+          <StatCard label="Peak Hour Today" value={smartDashboard.data?.today.worstTime?.label ?? "..."} accent="secondary" />
+          <StatCard label="Quietest Hour" value={smartDashboard.data?.today.bestTime?.label ?? "..."} accent="accent" />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
@@ -191,13 +196,10 @@ const AdminDashboardPage: React.FC = () => {
             )}
           </Card>
 
-          <Card className="border-primary/30 bg-primary/10">
-            <CardTitle>Smart Suggestion</CardTitle>
-            <CardDescription>Based on today's predicted crowd curve.</CardDescription>
-            <p className="mt-4 text-lg font-semibold">
-              {smartDashboard.data?.suggestion ?? "Loading suggestion from live crowd data..."}
-            </p>
-          </Card>
+          <SmartSuggestionCard
+            suggestion={smartDashboard.data?.suggestion ?? "Loading suggestion from live crowd data..."}
+            action="Create quiet-hour reward"
+          />
         </div>
 
         <Card>
@@ -225,7 +227,7 @@ const AdminDashboardPage: React.FC = () => {
           </div>
         </Card>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard label="Total Members" value={dashboard.metrics.totalMembers} accent="primary" />
           <StatCard label="Active Memberships" value={dashboard.metrics.activeMemberships} accent="accent" />
           <StatCard label="Monthly Revenue" value={`$${dashboard.metrics.monthlyRevenue.toLocaleString()}`} accent="secondary" />

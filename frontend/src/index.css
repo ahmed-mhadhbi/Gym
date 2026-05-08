@@ -40,15 +40,17 @@
 
 body {
   min-height: 100vh;
-  background: radial-gradient(circle at top right, rgba(45, 212, 191, 0.12), transparent 35%),
-    radial-gradient(circle at 20% 20%, rgba(249, 115, 22, 0.16), transparent 35%),
-    linear-gradient(180deg, rgba(15, 23, 42, 0.04), transparent 30%);
+  background:
+    linear-gradient(135deg, rgba(249, 115, 22, 0.08), transparent 28%),
+    linear-gradient(225deg, rgba(14, 165, 233, 0.08), transparent 30%),
+    linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)));
 }
 
 .dark body {
-  background: radial-gradient(circle at top right, rgba(34, 197, 94, 0.16), transparent 40%),
-    radial-gradient(circle at 20% 20%, rgba(248, 113, 113, 0.15), transparent 40%),
-    linear-gradient(180deg, rgba(15, 23, 42, 0.6), transparent 35%);
+  background:
+    linear-gradient(135deg, rgba(249, 115, 22, 0.16), transparent 26%),
+    linear-gradient(225deg, rgba(14, 165, 233, 0.14), transparent 28%),
+    linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)));
 }
 
 * {
@@ -60,22 +62,7 @@ h1, h2, h3, h4 {
 }
 
 .card-glow {
-  position: relative;
-  overflow: hidden;
-}
-
-.card-glow::before {
-  content: "";
-  position: absolute;
-  inset: -50% -50% auto auto;
-  width: 140px;
-  height: 140px;
-  background: radial-gradient(circle, rgba(249, 115, 22, 0.3), transparent 70%);
-  opacity: 0.6;
-}
-
-.dark .card-glow::before {
-  background: radial-gradient(circle, rgba(45, 212, 191, 0.4), transparent 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 42px -30px rgba(15, 23, 42, 0.75);
 }
 
 .scrollbar-hidden::-webkit-scrollbar {

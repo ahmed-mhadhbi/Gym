@@ -5,7 +5,7 @@ import { cn } from "../ui/utils";
 export interface NavItem {
   label: string;
   path: string;
-  icon?: string;
+  icon?: React.ReactNode;
 }
 
 interface SidebarProps {
@@ -26,6 +26,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ items, title = "GymPro" }) => 
             <NavLink
               key={item.path}
               to={item.path}
+              end={item.path === "/client" || item.path === "/admin" || item.path === "/trainer"}
               className={({ isActive }) =>
                 cn(
                   "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition",
@@ -35,7 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ items, title = "GymPro" }) => 
                 )
               }
             >
-              <span className="text-base">{item.icon}</span>
+              <span className="flex h-5 w-5 items-center justify-center text-base">{item.icon}</span>
               {item.label}
             </NavLink>
           ))}

@@ -13,8 +13,8 @@ const ProfilePage: React.FC = () => {
 
   return (
     <AppLayout title="Profile" subtitle="Manage your account settings" navItems={nav}>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-4 rounded-2xl border border-border bg-card p-6">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6">
           <h3 className="text-lg font-semibold">Profile details</h3>
           <div>
             <label className="text-xs font-semibold text-mutedForeground">Name</label>
@@ -29,7 +29,7 @@ const ProfilePage: React.FC = () => {
             <Input value={user?.role ?? ""} readOnly />
           </div>
         </div>
-        <div className="space-y-4 rounded-2xl border border-border bg-card p-6">
+        <div className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6">
           <h3 className="text-lg font-semibold">Change password</h3>
           <div>
             <label className="text-xs font-semibold text-mutedForeground">Current password</label>
@@ -39,7 +39,7 @@ const ProfilePage: React.FC = () => {
             <label className="text-xs font-semibold text-mutedForeground">New password</label>
             <Input type="password" placeholder="New secure password" />
           </div>
-          <Button>Update password</Button>
+          <Button className="w-full sm:w-auto">Update password</Button>
         </div>
       </div>
     </AppLayout>

@@ -2,6 +2,9 @@
 import { AppLayout } from "../../components/layout/AppLayout";
 import { adminNav } from "./adminNav";
 import { Button } from "../../components/ui/Button";
+import { Badge } from "../../components/ui/Badge";
+import { Card, CardDescription, CardTitle } from "../../components/ui/Card";
+import { EmptyState, LoadingState } from "../../components/smart/SmartGymUI";
 import { apiRequest } from "../../services/api";
 import { useQuery } from "@tanstack/react-query";
 import { Payment } from "../../types/models";
@@ -14,7 +17,7 @@ interface PaymentResponse {
 }
 
 const AdminPaymentsPage: React.FC = () => {
-  const { data } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["payments"],
     queryFn: () => apiRequest<PaymentResponse>("/payments")
   });
@@ -24,14 +27,41 @@ const AdminPaymentsPage: React.FC = () => {
   return (
     <AppLayout title="Payments" subtitle="Track revenue and payment methods" navItems={adminNav}>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-lg font-semibold">Recent Payments</h3>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex">
             <Button variant="outline">Export CSV</Button>
             <Button>Record Payment</Button>
           </div>
         </div>
-        <div className="overflow-x-auto rounded-2xl border border-border">
+        {isError ? (
+          <Card className="border-amber-500/40 bg-amber-500/10">
+            <CardTitle>Could not load payments</CardTitle>
+            <CardDescription>Try again when the API is reachable.</CardDescription>
+          </Card>
+        ) : null}
+        {isLoading ? <LoadingState label="Loading payments" /> : null}
+        {!isLoading && payments.length === 0 ? (
+          <EmptyState title="No payments recorded" description="Record a payment to start tracking revenue." actionLabel="Record Payment" />
+        ) : null}
+        <div className="space-y-3 md:hidden">
+          {payments.map((payment) => (
+            <Card key={payment.id}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <CardTitle>${payment.amount.toFixed(2)}</CardTitle>
+                  <CardDescription>{new Date(payment.paymentDate).toLocaleDateString()}</CardDescription>
+                </div>
+                <Badge variant="success">{payment.paymentMethod}</Badge>
+              </div>
+              <div className="mt-4 rounded-xl bg-muted/35 p-3 text-sm">
+                <p className="text-xs text-mutedForeground">Member</p>
+                <p className="mt-1 font-semibold">{payment.memberId.slice(0, 8)}</p>
+              </div>
+            </Card>
+          ))}
+        </div>
+        <div className="hidden overflow-x-auto rounded-2xl border border-border md:block">
           <table className="min-w-full text-sm">
             <thead className="bg-muted text-left">
               <tr>

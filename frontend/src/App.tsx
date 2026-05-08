@@ -16,9 +16,13 @@ import TrainerClientsPage from "./pages/trainer/TrainerClientsPage";
 import TrainerClassesPage from "./pages/trainer/TrainerClassesPage";
 import TrainerWorkoutsPage from "./pages/trainer/TrainerWorkoutsPage";
 import ClientDashboardPage from "./pages/client/ClientDashboardPage";
+import ClientCrowdPage from "./pages/client/ClientCrowdPage";
+import ClientPlanPage from "./pages/client/ClientPlanPage";
+import ClientRewardsPage from "./pages/client/ClientRewardsPage";
 import ClientClassesPage from "./pages/client/ClientClassesPage";
 import ClientWorkoutsPage from "./pages/client/ClientWorkoutsPage";
 import ClientProgressPage from "./pages/client/ClientProgressPage";
+import ClientPartnersPage from "./pages/client/ClientPartnersPage";
 import ProfilePage from "./pages/shared/ProfilePage";
 import UnauthorizedPage from "./pages/shared/UnauthorizedPage";
 
@@ -131,10 +135,42 @@ const App: React.FC = () => {
         }
       />
       <Route
+        path="/client/crowd"
+        element={
+          <ProtectedRoute roles={["CLIENT"]}>
+            <ClientCrowdPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/client/plan"
+        element={
+          <ProtectedRoute roles={["CLIENT"]}>
+            <ClientPlanPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/client/rewards"
+        element={
+          <ProtectedRoute roles={["CLIENT"]}>
+            <ClientRewardsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/client/classes"
         element={
           <ProtectedRoute roles={["CLIENT"]}>
             <ClientClassesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/client/partners"
+        element={
+          <ProtectedRoute roles={["CLIENT"]}>
+            <ClientPartnersPage />
           </ProtectedRoute>
         }
       />
