@@ -1,6 +1,7 @@
 import { demoFallbackEnabled } from "./demo";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5000/api";
+const REQUEST_TIMEOUT_MS = 20_000;
 
 export interface ApiError extends Error {
   status?: number;
@@ -27,10 +28,24 @@ const handleUnauthorized = (path: string, status: number) => {
 };
 
 export const apiRequest = async <T>(path: string, options: RequestInit = {}): Promise<T> => {
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers: buildHeaders(options)
-  });
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers: buildHeaders(options),
+      signal: options.signal ?? controller.signal
+    });
+  } catch (error: unknown) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new Error("GymPro's server is taking too long to respond. Please try again in a moment.");
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+  }
 
   const data = await response.json().catch(() => null);
 

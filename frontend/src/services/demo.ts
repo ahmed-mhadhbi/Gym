@@ -1,7 +1,7 @@
 import type { Role, User } from "../types/models";
 
 export const demoFallbackEnabled =
-  import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_FALLBACK === "true";
+  import.meta.env.VITE_ENABLE_DEMO_FALLBACK === "true";
 
 const demoAccounts: Record<string, { id: string; name: string; role: Role }> = {
   "admin@gympro.com": { id: "demo-admin", name: "Amir Ben Salem", role: "ADMIN" },

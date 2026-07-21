@@ -2,7 +2,6 @@
 import type { User } from "../types/models";
 import { authService } from "../services/auth";
 import { getDemoUser, getDemoUserFromToken } from "../services/demo";
-import type { ApiError } from "../services/api";
 
 interface AuthContextValue {
   user: User | null;
@@ -49,16 +48,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (email: string, password: string) => {
-    try {
-      const result = await authService.login(email, password);
-      localStorage.setItem("token", result.token);
-      setUser(result.user);
-    } catch (error: unknown) {
-      const demoUser = getDemoUser(email, password);
-      if (!demoUser || (error as ApiError).status === 401) throw error;
+    const demoUser = getDemoUser(email, password);
+    if (demoUser) {
       localStorage.setItem("token", `demo:${demoUser.role}`);
       setUser(demoUser);
+      return;
     }
+
+    const result = await authService.login(email, password);
+    localStorage.setItem("token", result.token);
+    setUser(result.user);
   };
 
   const register = async (payload: { name: string; email: string; password: string; phone?: string }) => {
