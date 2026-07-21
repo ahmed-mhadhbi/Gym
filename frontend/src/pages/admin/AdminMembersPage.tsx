@@ -6,7 +6,7 @@ import { Button } from "../../components/ui/Button";
 import { Badge } from "../../components/ui/Badge";
 import { Card, CardDescription, CardTitle } from "../../components/ui/Card";
 import { EmptyState, LoadingState } from "../../components/smart/SmartGymUI";
-import { apiRequest } from "../../services/api";
+import { apiRequest, downloadApiFile, getErrorMessage } from "../../services/api";
 import { useQuery } from "@tanstack/react-query";
 import { Member } from "../../types/models";
 
@@ -19,27 +19,50 @@ interface MembersResponse {
 
 const AdminMembersPage: React.FC = () => {
   const [search, setSearch] = React.useState("");
+  const [debouncedSearch, setDebouncedSearch] = React.useState("");
+  const [isExporting, setIsExporting] = React.useState(false);
+  const [exportError, setExportError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const timeout = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => window.clearTimeout(timeout);
+  }, [search]);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["members", search],
-    queryFn: () => apiRequest<MembersResponse>(`/members?search=${encodeURIComponent(search)}`)
+    queryKey: ["members", debouncedSearch],
+    queryFn: () => apiRequest<MembersResponse>(`/members?search=${encodeURIComponent(debouncedSearch)}`)
   });
 
   const members = data?.items ?? [];
 
+  const exportMembers = async () => {
+    setExportError(null);
+    setIsExporting(true);
+    try {
+      await downloadApiFile("/members/export", "members.csv");
+    } catch (error: unknown) {
+      setExportError(getErrorMessage(error, "Could not export members"));
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <AppLayout title="Members" subtitle="Manage memberships and status" navItems={adminNav}>
       <div className="space-y-6">
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
+        <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
           <Input
             aria-label="Search members"
             placeholder="Search by name or email"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <Button>Add Member</Button>
-          <Button variant="outline">Export CSV</Button>
+          <Button variant="outline" onClick={exportMembers} disabled={isExporting}>
+            {isExporting ? "Exporting…" : "Export CSV"}
+          </Button>
         </div>
+
+        {exportError ? <p role="alert" className="text-sm font-semibold text-rose-600 dark:text-rose-300">{exportError}</p> : null}
 
         {isError ? (
           <Card className="border-amber-500/40 bg-amber-500/10">
@@ -50,8 +73,8 @@ const AdminMembersPage: React.FC = () => {
 
         {isLoading ? <LoadingState label="Loading members" /> : null}
 
-        {!isLoading && members.length === 0 ? (
-          <EmptyState title="No members found" description="Try a different search or add your first member." actionLabel="Add Member" />
+        {!isLoading && !isError && members.length === 0 ? (
+          <EmptyState title="No members found" description="Try a different search or clear the current filter." />
         ) : null}
 
         <div className="space-y-3 md:hidden">
@@ -74,7 +97,6 @@ const AdminMembersPage: React.FC = () => {
                   <p className="mt-1 font-semibold">{new Date(member.endDate).toLocaleDateString()}</p>
                 </div>
               </div>
-              <Button className="mt-4 w-full" variant="outline">View member</Button>
             </Card>
           ))}
         </div>
@@ -87,7 +109,6 @@ const AdminMembersPage: React.FC = () => {
                 <th className="px-4 py-3">Plan</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Ends</th>
-                <th className="px-4 py-3">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -102,14 +123,11 @@ const AdminMembersPage: React.FC = () => {
                     <Badge variant={member.status === "ACTIVE" ? "success" : "warning"}>{member.status}</Badge>
                   </td>
                   <td className="px-4 py-3">{new Date(member.endDate).toLocaleDateString()}</td>
-                  <td className="px-4 py-3">
-                    <Button variant="ghost">View</Button>
-                  </td>
                 </tr>
               ))}
               {members.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-mutedForeground">
+                  <td colSpan={4} className="px-4 py-6 text-center text-mutedForeground">
                     No members found yet.
                   </td>
                 </tr>

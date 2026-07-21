@@ -65,16 +65,14 @@ export const ProgressCard: React.FC<{
   );
 };
 
-export const SmartSuggestionCard: React.FC<{ title?: string; suggestion: string; action?: string }> = ({
+export const SmartSuggestionCard: React.FC<{ title?: string; suggestion: string }> = ({
   title = "Smart Suggestion",
-  suggestion,
-  action
+  suggestion
 }) => (
   <Card className="border-primary/30 bg-primary/10">
     <CardTitle>{title}</CardTitle>
     <CardDescription>Actionable insight from crowd and member intent signals.</CardDescription>
     <p className="mt-4 text-base font-semibold sm:text-lg">{suggestion}</p>
-    {action ? <Button className="mt-4 w-full sm:w-auto">{action}</Button> : null}
   </Card>
 );
 

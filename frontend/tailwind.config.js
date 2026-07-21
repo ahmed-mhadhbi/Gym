@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ["'Space Grotesk'", "ui-sans-serif", "system-ui"],
+        display: ["'Plus Jakarta Sans'", "ui-sans-serif", "system-ui"],
         body: ["'Manrope'", "ui-sans-serif", "system-ui"]
       },
       colors: {
@@ -25,7 +25,7 @@ export default {
         ring: "hsl(var(--ring))"
       },
       boxShadow: {
-        soft: "0 20px 50px -25px rgba(15, 23, 42, 0.45)"
+        soft: "0 24px 60px -38px rgba(15, 23, 42, 0.5)"
       }
     }
   },

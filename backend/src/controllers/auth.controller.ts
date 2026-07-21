@@ -4,8 +4,8 @@ import { authService } from "../services/auth.service";
 import { userRepository } from "../repositories/user.repository";
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
-  const { name, email, password, role, phone } = req.body;
-  const result = await authService.register({ name, email, password, role, phone });
+  const { name, email, password, phone } = req.body;
+  const result = await authService.register({ name, email, password, phone });
   res.status(201).json(result);
 });
 

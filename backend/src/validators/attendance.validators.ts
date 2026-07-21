@@ -1,11 +1,12 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { AttendanceMethod } from "@prisma/client";
+import { dateStringSchema } from "./date.validators";
 
 export const createAttendanceSchema = z.object({
   body: z.object({
     memberId: z.string().uuid(),
-    date: z.string(),
-    checkInTime: z.string(),
+    date: dateStringSchema,
+    checkInTime: dateStringSchema,
     method: z.nativeEnum(AttendanceMethod).optional()
   })
 });

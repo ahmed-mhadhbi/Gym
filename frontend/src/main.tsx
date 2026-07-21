@@ -6,11 +6,18 @@ import App from "./App";
 import "./index.css";
 import { ThemeProvider } from "./hooks/useTheme";
 import { AuthProvider } from "./hooks/useAuth";
+import type { ApiError } from "./services/api";
+import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60
+      staleTime: 1000 * 60,
+      retry: (failureCount, error) => {
+        const status = (error as ApiError).status;
+        if (status && status >= 400 && status < 500) return false;
+        return failureCount < 1;
+      }
     }
   }
 });
@@ -20,8 +27,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <BrowserRouter>
-            <App />
+          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <ErrorBoundary>
+              <App />
+            </ErrorBoundary>
           </BrowserRouter>
         </AuthProvider>
       </QueryClientProvider>

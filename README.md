@@ -34,6 +34,11 @@ npm run dev
 
 Frontend will run on `http://localhost:5173` and the API on `http://localhost:5000`.
 
+For a UI-only local preview when PostgreSQL is unavailable, set
+`VITE_ENABLE_DEMO_FALLBACK=true` in `frontend/.env`. This fallback is limited to
+development builds and uses the demo accounts below; production builds always
+require the real API.
+
 ## Docker (Optional)
 
 ```bash
@@ -125,7 +130,8 @@ Base URL: `/api`
 ## Notes
 
 - Update `backend/.env` and `frontend/.env` with your real configuration.
-- The UI uses static fallback data if the API is unavailable.
+- The owner dashboard can show clearly labeled fallback metrics if a live data request fails.
+- Public registration always creates a client account. Trainer and admin roles must be assigned by an administrator.
 
 ---
 

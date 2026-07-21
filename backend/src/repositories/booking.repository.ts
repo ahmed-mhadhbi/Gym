@@ -8,6 +8,10 @@ export const bookingRepository = {
       where: { id },
       include: { gymClass: { include: { trainer: true } }, member: { include: { user: true } } }
     }),
+  findForClassAndMember: (classId: string, memberId: string) =>
+    prisma.booking.findUnique({
+      where: { classId_memberId: { classId, memberId } }
+    }),
   list: (params: { memberId?: string; classId?: string; skip: number; take: number }) => {
     const { memberId, classId, skip, take } = params;
     return prisma.booking.findMany({

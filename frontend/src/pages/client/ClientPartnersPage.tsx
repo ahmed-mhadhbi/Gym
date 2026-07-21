@@ -15,11 +15,12 @@ const ClientPartnersPage: React.FC = () => {
   const [goal, setGoal] = React.useState("Build strength");
   const [level, setLevel] = React.useState("Intermediate");
   const [time, setTime] = React.useState("Morning");
+  const [requested, setRequested] = React.useState<string[]>([]);
 
   return (
     <AppLayout title="Gym Partners" subtitle="Privacy-first training partner matching" navItems={clientNav}>
       <div className="space-y-5">
-        <Card className="bg-slate-950 text-white">
+        <Card className="bg-[#11150e] text-white">
           <Badge variant="info">Privacy first</Badge>
           <h1 className="mt-4 text-3xl font-semibold leading-tight">3 members match your goal and schedule.</h1>
           <p className="mt-3 text-sm text-white/65">Names and contact details stay hidden until both members accept.</p>
@@ -50,7 +51,14 @@ const ClientPartnersPage: React.FC = () => {
                 <Badge variant="info">{goal}</Badge>
                 <Badge variant="warning">{time}</Badge>
               </div>
-              <Button className="mt-4 w-full">Request match</Button>
+              <Button
+                className="mt-4 w-full"
+                variant={requested.includes(match.label) ? "outline" : "primary"}
+                disabled={requested.includes(match.label)}
+                onClick={() => setRequested((current) => [...current, match.label])}
+              >
+                {requested.includes(match.label) ? "Request sent" : "Request match"}
+              </Button>
             </Card>
           ))}
         </div>

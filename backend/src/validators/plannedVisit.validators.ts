@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { dateStringSchema } from "./date.validators";
 
 export const createPlannedVisitSchema = z.object({
   body: z.object({
-    plannedStartTime: z.string().datetime().or(z.string().min(1)),
-    plannedEndTime: z.string().datetime().or(z.string().min(1)).optional()
+    plannedStartTime: dateStringSchema,
+    plannedEndTime: dateStringSchema.optional()
   })
 });
 

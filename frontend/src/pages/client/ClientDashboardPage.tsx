@@ -8,9 +8,10 @@ import { Button } from "../../components/ui/Button";
 import { Card, CardDescription, CardTitle } from "../../components/ui/Card";
 import { CrowdStatusBadge, EmptyState, LoadingState, ProgressCard, statusBarClass } from "../../components/smart/SmartGymUI";
 import { useAuth } from "../../hooks/useAuth";
-import { apiRequest } from "../../services/api";
+import { apiRequest, getErrorMessage } from "../../services/api";
 import { Attendance } from "../../types/models";
 import { CrowdNow, CrowdToday, CrowdWeek, PlannedVisitsResponse } from "../../types/smartGym";
+import { localDateTimeToIso, toDateInputValue } from "../../utils/date";
 
 interface AttendanceResponse {
   items: Attendance[];
@@ -23,6 +24,7 @@ const ClientDashboardPage: React.FC = () => {
   const [selectedDate, setSelectedDate] = React.useState(defaultPlannerDate());
   const [selectedHour, setSelectedHour] = React.useState("11:00");
   const [successMessage, setSuccessMessage] = React.useState<string | null>(null);
+  const [actionError, setActionError] = React.useState<string | null>(null);
 
   const crowdNow = useQuery({
     queryKey: ["member-crowd-now"],
@@ -54,10 +56,15 @@ const ClientDashboardPage: React.FC = () => {
         body: JSON.stringify({ plannedStartTime })
       }),
     onSuccess: () => {
+      setActionError(null);
       setSuccessMessage(`You planned ${formatPlanDate(toIsoDateTime(selectedDate, selectedHour))}.`);
       queryClient.invalidateQueries({ queryKey: ["member-planned-visits"] });
       queryClient.invalidateQueries({ queryKey: ["member-crowd-today"] });
       queryClient.invalidateQueries({ queryKey: ["member-crowd-week"] });
+    },
+    onError: (error: unknown) => {
+      setSuccessMessage(null);
+      setActionError(getErrorMessage(error, "Could not plan this workout"));
     }
   });
 
@@ -67,10 +74,12 @@ const ClientDashboardPage: React.FC = () => {
         method: "PATCH"
       }),
     onSuccess: () => {
+      setActionError(null);
       setSuccessMessage(null);
       queryClient.invalidateQueries({ queryKey: ["member-planned-visits"] });
       queryClient.invalidateQueries({ queryKey: ["member-crowd-week"] });
-    }
+    },
+    onError: (error: unknown) => setActionError(getErrorMessage(error, "Could not cancel this plan"))
   });
 
   const tomorrowPlan = plannedVisits.data?.tomorrowPlan;
@@ -82,8 +91,9 @@ const ClientDashboardPage: React.FC = () => {
     const checkIn = latestCheckIn ? new Date(latestCheckIn.checkInTime) : new Date();
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    tomorrow.setHours(checkIn.getHours() || 11, 0, 0, 0);
-    setSelectedDate(tomorrow.toISOString().slice(0, 10));
+    const preferredHour = Number.isNaN(checkIn.getTime()) ? 11 : checkIn.getHours();
+    tomorrow.setHours(preferredHour, 0, 0, 0);
+    setSelectedDate(toDateInputValue(tomorrow));
     setSelectedHour(`${tomorrow.getHours().toString().padStart(2, "0")}:00`);
     createPlan.mutate(tomorrow.toISOString());
   };
@@ -91,7 +101,7 @@ const ClientDashboardPage: React.FC = () => {
   return (
     <AppLayout title="Gym Today" subtitle="Live crowd, plan, rewards, and progress" navItems={clientNav}>
       <div className="space-y-5">
-        <section className="rounded-[1.7rem] border border-primary/25 bg-slate-950 p-5 text-white shadow-soft sm:p-6">
+        <section className="rounded-[1.7rem] border border-primary/25 bg-[#11150e] p-5 text-white shadow-soft sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-sm text-white/65">Hi {firstName}</p>
@@ -173,6 +183,11 @@ const ClientDashboardPage: React.FC = () => {
                 {successMessage}
               </p>
             ) : null}
+            {actionError ? (
+              <p role="alert" className="mt-3 rounded-xl bg-rose-500/12 px-3 py-2 text-sm font-medium text-rose-700 dark:text-rose-300">
+                {actionError}
+              </p>
+            ) : null}
           </Card>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
@@ -230,7 +245,7 @@ const PlanQuickForm: React.FC<{
         <input
           className="mt-2 min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm"
           type="date"
-          min={new Date().toISOString().slice(0, 10)}
+          min={toDateInputValue(new Date())}
           value={selectedDate}
           onChange={(event) => onDateChange(event.target.value)}
         />
@@ -318,10 +333,10 @@ const getSelectedInsightFromToday = (today: CrowdToday | undefined, selectedHour
 const defaultPlannerDate = () => {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  return tomorrow.toISOString().slice(0, 10);
+  return toDateInputValue(tomorrow);
 };
 
-const toIsoDateTime = (date: string, hour: string) => new Date(`${date}T${hour}:00`).toISOString();
+const toIsoDateTime = localDateTimeToIso;
 
 const formatPlanDate = (value: string) =>
   new Intl.DateTimeFormat(undefined, {

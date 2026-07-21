@@ -1,15 +1,21 @@
-﻿import React from "react";
-import { motion } from "framer-motion";
+import React from "react";
+import { Link } from "react-router-dom";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
+import { AuthLayout } from "../../components/layout/AuthLayout";
 import { useAuth } from "../../hooks/useAuth";
-import { useNavigate, Link } from "react-router-dom";
+import { getErrorMessage } from "../../services/api";
+
+const demoAccounts = [
+  { label: "Owner", email: "admin@gympro.com" },
+  { label: "Trainer", email: "trainer@gympro.com" },
+  { label: "Member", email: "client@gympro.com" }
+];
 
 const LoginPage: React.FC = () => {
   const { login } = useAuth();
-  const navigate = useNavigate();
-  const [email, setEmail] = React.useState("admin@gympro.com");
-  const [password, setPassword] = React.useState("Password123!");
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -18,50 +24,89 @@ const LoginPage: React.FC = () => {
     setError(null);
     setIsSubmitting(true);
     try {
-      await login(email, password);
-      navigate("/");
-    } catch (err: any) {
-      setError(err.message ?? "Login failed");
+      await login(email.trim(), password);
+    } catch (caughtError: unknown) {
+      setError(getErrorMessage(caughtError, "Sign in failed"));
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const useDemoAccount = (demoEmail: string) => {
+    setEmail(demoEmail);
+    setPassword("Password123!");
+    setError(null);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-8">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md"
-      >
-        <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card/90 shadow-soft">
-          <div className="bg-slate-950 p-6 text-white">
-            <p className="text-xs uppercase tracking-[0.3em] text-white/55">Premium gym app</p>
-            <h1 className="mt-2 text-3xl font-semibold">Sign in to GymPro</h1>
-            <p className="mt-2 text-sm text-white/65">Live crowd insight, planning, memberships, and owner decisions.</p>
-          </div>
-          <div className="p-6 sm:p-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-mutedForeground">Welcome back</p>
-          <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-            <div>
-              <label className="text-xs font-semibold text-mutedForeground">Email</label>
-              <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="you@gym.com" required />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-mutedForeground">Password</label>
-              <Input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Your password" required />
-            </div>
-            {error && <p className="text-sm text-red-500">{error}</p>}
-            <Button type="submit" className="w-full" disabled={isSubmitting}>{isSubmitting ? "Signing in..." : "Sign In"}</Button>
-          </form>
-          <p className="mt-6 text-sm text-mutedForeground">
-            New here? <Link to="/register" className="text-primary">Create an account</Link>
-          </p>
-          </div>
+    <AuthLayout
+      eyebrow="Welcome back"
+      title="Ready to move?"
+      description="Sign in to your GymPro workspace and pick up exactly where you left off."
+    >
+      <form className="space-y-5" onSubmit={handleSubmit}>
+        <div>
+          <label htmlFor="login-email" className="text-sm font-bold">Email address</label>
+          <Input
+            id="login-email"
+            className="mt-2"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            type="email"
+            autoComplete="email"
+            placeholder="you@gym.com"
+            required
+          />
         </div>
-      </motion.div>
-    </div>
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="login-password" className="text-sm font-bold">Password</label>
+            <span className="text-xs font-semibold text-mutedForeground">8+ characters</span>
+          </div>
+          <Input
+            id="login-password"
+            className="mt-2"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            type="password"
+            autoComplete="current-password"
+            placeholder="Your password"
+            required
+          />
+        </div>
+        {error ? (
+          <p role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-sm font-semibold text-rose-700 dark:text-rose-300">
+            {error}
+          </p>
+        ) : null}
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Signing in…" : "Enter GymPro"}
+        </Button>
+      </form>
+
+      <div className="mt-7 border-t border-border pt-6">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-mutedForeground">Try a demo workspace</p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {demoAccounts.map((account) => (
+            <button
+              type="button"
+              key={account.email}
+              onClick={() => useDemoAccount(account.email)}
+              className="min-h-11 rounded-xl border border-border bg-muted/35 px-2 text-xs font-bold transition hover:border-primary/50 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {account.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="mt-7 text-center text-sm text-mutedForeground">
+        New to GymPro?{" "}
+        <Link to="/register" className="font-bold text-foreground underline decoration-primary decoration-2 underline-offset-4">
+          Create a member account
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

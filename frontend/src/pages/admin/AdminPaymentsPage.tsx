@@ -5,7 +5,7 @@ import { Button } from "../../components/ui/Button";
 import { Badge } from "../../components/ui/Badge";
 import { Card, CardDescription, CardTitle } from "../../components/ui/Card";
 import { EmptyState, LoadingState } from "../../components/smart/SmartGymUI";
-import { apiRequest } from "../../services/api";
+import { apiRequest, downloadApiFile, getErrorMessage } from "../../services/api";
 import { useQuery } from "@tanstack/react-query";
 import { Payment } from "../../types/models";
 
@@ -17,6 +17,8 @@ interface PaymentResponse {
 }
 
 const AdminPaymentsPage: React.FC = () => {
+  const [isExporting, setIsExporting] = React.useState(false);
+  const [exportError, setExportError] = React.useState<string | null>(null);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["payments"],
     queryFn: () => apiRequest<PaymentResponse>("/payments")
@@ -24,16 +26,28 @@ const AdminPaymentsPage: React.FC = () => {
 
   const payments = data?.items ?? [];
 
+  const exportPayments = async () => {
+    setExportError(null);
+    setIsExporting(true);
+    try {
+      await downloadApiFile("/payments/export", "payments.csv");
+    } catch (error: unknown) {
+      setExportError(getErrorMessage(error, "Could not export payments"));
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <AppLayout title="Payments" subtitle="Track revenue and payment methods" navItems={adminNav}>
       <div className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="text-lg font-semibold">Recent Payments</h3>
-          <div className="grid grid-cols-2 gap-2 sm:flex">
-            <Button variant="outline">Export CSV</Button>
-            <Button>Record Payment</Button>
-          </div>
+          <Button variant="outline" onClick={exportPayments} disabled={isExporting}>
+            {isExporting ? "Exporting…" : "Export CSV"}
+          </Button>
         </div>
+        {exportError ? <p role="alert" className="text-sm font-semibold text-rose-600 dark:text-rose-300">{exportError}</p> : null}
         {isError ? (
           <Card className="border-amber-500/40 bg-amber-500/10">
             <CardTitle>Could not load payments</CardTitle>
@@ -41,8 +55,8 @@ const AdminPaymentsPage: React.FC = () => {
           </Card>
         ) : null}
         {isLoading ? <LoadingState label="Loading payments" /> : null}
-        {!isLoading && payments.length === 0 ? (
-          <EmptyState title="No payments recorded" description="Record a payment to start tracking revenue." actionLabel="Record Payment" />
+        {!isLoading && !isError && payments.length === 0 ? (
+          <EmptyState title="No payments recorded" description="Payments will appear here after they are recorded." />
         ) : null}
         <div className="space-y-3 md:hidden">
           {payments.map((payment) => (

@@ -12,7 +12,7 @@ export const authService = {
       method: "POST",
       body: JSON.stringify({ email, password })
     }),
-  register: (payload: { name: string; email: string; password: string; role: string; phone?: string }) =>
+  register: (payload: { name: string; email: string; password: string; phone?: string }) =>
     apiRequest<AuthResponse>("/auth/register", {
       method: "POST",
       body: JSON.stringify(payload)

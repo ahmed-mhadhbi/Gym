@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { cn } from "./utils";
 
 interface AvatarProps {
@@ -14,21 +14,29 @@ const sizes = {
 };
 
 export const Avatar: React.FC<AvatarProps> = ({ name, src, size = "md" }) => {
+  const [imageFailed, setImageFailed] = React.useState(false);
   const initials = name
     .split(" ")
+    .filter(Boolean)
     .map((word) => word[0])
     .join("")
     .slice(0, 2)
     .toUpperCase();
 
+  React.useEffect(() => setImageFailed(false), [src]);
+
   return (
     <div
       className={cn(
-        "flex items-center justify-center rounded-full bg-secondary text-secondaryForeground font-semibold",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-bold text-secondaryForeground ring-1 ring-inset ring-white/15",
         sizes[size]
       )}
     >
-      {src ? <img src={src} alt={name} className="h-full w-full rounded-full object-cover" /> : initials}
+      {src && !imageFailed ? (
+        <img src={src} alt={name} className="h-full w-full object-cover" onError={() => setImageFailed(true)} />
+      ) : (
+        initials || "G"
+      )}
     </div>
   );
 };

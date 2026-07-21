@@ -33,7 +33,7 @@ const ClientCrowdPage: React.FC = () => {
         ) : null}
 
         <section className="grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-          <Card className="bg-slate-950 text-white">
+          <Card className="bg-[#11150e] text-white">
             <p className="text-sm text-white/65">People inside now</p>
             <div className="mt-3 flex items-end justify-between gap-3">
               <p className="text-6xl font-semibold leading-none text-primary">{crowdNow.data?.peopleInside ?? "..."}</p>

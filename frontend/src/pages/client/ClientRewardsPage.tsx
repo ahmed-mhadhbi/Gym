@@ -2,7 +2,6 @@ import React from "react";
 import { AppLayout } from "../../components/layout/AppLayout";
 import { clientNav } from "./clientNav";
 import { Badge } from "../../components/ui/Badge";
-import { Button } from "../../components/ui/Button";
 import { Card, CardDescription, CardTitle } from "../../components/ui/Card";
 import { ProgressCard } from "../../components/smart/SmartGymUI";
 
@@ -17,7 +16,7 @@ const badges = ["3 week streak", "Early trainer", "Crowd planner", "14 May visit
 const ClientRewardsPage: React.FC = () => (
   <AppLayout title="Rewards" subtitle="Loyalty points, streaks, and milestones" navItems={clientNav}>
     <div className="space-y-5">
-      <Card className="bg-slate-950 text-white">
+      <Card className="bg-[#11150e] text-white">
         <p className="text-sm text-white/60">Demo fallback</p>
         <div className="mt-2 flex items-end justify-between gap-3">
           <div>
@@ -67,8 +66,6 @@ const ClientRewardsPage: React.FC = () => (
           ))}
         </div>
       </Card>
-
-      <Button className="w-full">Redeem reward</Button>
     </div>
   </AppLayout>
 );

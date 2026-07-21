@@ -1,220 +1,121 @@
-﻿import React from "react";
+import React from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./hooks/useAuth";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
-import LoginPage from "./pages/auth/LoginPage";
-import RegisterPage from "./pages/auth/RegisterPage";
-import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
-import AdminMembersPage from "./pages/admin/AdminMembersPage";
-import AdminPlansPage from "./pages/admin/AdminPlansPage";
-import AdminPaymentsPage from "./pages/admin/AdminPaymentsPage";
-import AdminClassesPage from "./pages/admin/AdminClassesPage";
-import AdminTrainersPage from "./pages/admin/AdminTrainersPage";
-import AdminAttendancePage from "./pages/admin/AdminAttendancePage";
-import TrainerDashboardPage from "./pages/trainer/TrainerDashboardPage";
-import TrainerClientsPage from "./pages/trainer/TrainerClientsPage";
-import TrainerClassesPage from "./pages/trainer/TrainerClassesPage";
-import TrainerWorkoutsPage from "./pages/trainer/TrainerWorkoutsPage";
-import ClientDashboardPage from "./pages/client/ClientDashboardPage";
-import ClientCrowdPage from "./pages/client/ClientCrowdPage";
-import ClientPlanPage from "./pages/client/ClientPlanPage";
-import ClientRewardsPage from "./pages/client/ClientRewardsPage";
-import ClientClassesPage from "./pages/client/ClientClassesPage";
-import ClientWorkoutsPage from "./pages/client/ClientWorkoutsPage";
-import ClientProgressPage from "./pages/client/ClientProgressPage";
-import ClientPartnersPage from "./pages/client/ClientPartnersPage";
-import ProfilePage from "./pages/shared/ProfilePage";
-import UnauthorizedPage from "./pages/shared/UnauthorizedPage";
+import { Role } from "./types/models";
+import { AppLoader } from "./components/ui/AppLoader";
+
+const LoginPage = React.lazy(() => import("./pages/auth/LoginPage"));
+const RegisterPage = React.lazy(() => import("./pages/auth/RegisterPage"));
+const UnauthorizedPage = React.lazy(() => import("./pages/shared/UnauthorizedPage"));
+const ProfilePage = React.lazy(() => import("./pages/shared/ProfilePage"));
+
+const AdminDashboardPage = React.lazy(() => import("./pages/admin/AdminDashboardPage"));
+const AdminMembersPage = React.lazy(() => import("./pages/admin/AdminMembersPage"));
+const AdminPlansPage = React.lazy(() => import("./pages/admin/AdminPlansPage"));
+const AdminPaymentsPage = React.lazy(() => import("./pages/admin/AdminPaymentsPage"));
+const AdminClassesPage = React.lazy(() => import("./pages/admin/AdminClassesPage"));
+const AdminTrainersPage = React.lazy(() => import("./pages/admin/AdminTrainersPage"));
+const AdminAttendancePage = React.lazy(() => import("./pages/admin/AdminAttendancePage"));
+
+const TrainerDashboardPage = React.lazy(() => import("./pages/trainer/TrainerDashboardPage"));
+const TrainerClientsPage = React.lazy(() => import("./pages/trainer/TrainerClientsPage"));
+const TrainerClassesPage = React.lazy(() => import("./pages/trainer/TrainerClassesPage"));
+const TrainerWorkoutsPage = React.lazy(() => import("./pages/trainer/TrainerWorkoutsPage"));
+
+const ClientDashboardPage = React.lazy(() => import("./pages/client/ClientDashboardPage"));
+const ClientCrowdPage = React.lazy(() => import("./pages/client/ClientCrowdPage"));
+const ClientPlanPage = React.lazy(() => import("./pages/client/ClientPlanPage"));
+const ClientRewardsPage = React.lazy(() => import("./pages/client/ClientRewardsPage"));
+const ClientClassesPage = React.lazy(() => import("./pages/client/ClientClassesPage"));
+const ClientWorkoutsPage = React.lazy(() => import("./pages/client/ClientWorkoutsPage"));
+const ClientProgressPage = React.lazy(() => import("./pages/client/ClientProgressPage"));
+const ClientPartnersPage = React.lazy(() => import("./pages/client/ClientPartnersPage"));
+
+interface ProtectedPage {
+  path: string;
+  roles: Role[];
+  Component: React.LazyExoticComponent<React.ComponentType>;
+}
+
+const protectedPages: ProtectedPage[] = [
+  { path: "/admin", roles: ["ADMIN"], Component: AdminDashboardPage },
+  { path: "/admin/members", roles: ["ADMIN"], Component: AdminMembersPage },
+  { path: "/admin/plans", roles: ["ADMIN"], Component: AdminPlansPage },
+  { path: "/admin/payments", roles: ["ADMIN"], Component: AdminPaymentsPage },
+  { path: "/admin/classes", roles: ["ADMIN"], Component: AdminClassesPage },
+  { path: "/admin/trainers", roles: ["ADMIN"], Component: AdminTrainersPage },
+  { path: "/admin/attendance", roles: ["ADMIN"], Component: AdminAttendancePage },
+  { path: "/trainer", roles: ["TRAINER"], Component: TrainerDashboardPage },
+  { path: "/trainer/clients", roles: ["TRAINER"], Component: TrainerClientsPage },
+  { path: "/trainer/classes", roles: ["TRAINER"], Component: TrainerClassesPage },
+  { path: "/trainer/workouts", roles: ["TRAINER"], Component: TrainerWorkoutsPage },
+  { path: "/client", roles: ["CLIENT"], Component: ClientDashboardPage },
+  { path: "/client/crowd", roles: ["CLIENT"], Component: ClientCrowdPage },
+  { path: "/client/plan", roles: ["CLIENT"], Component: ClientPlanPage },
+  { path: "/client/rewards", roles: ["CLIENT"], Component: ClientRewardsPage },
+  { path: "/client/classes", roles: ["CLIENT"], Component: ClientClassesPage },
+  { path: "/client/workouts", roles: ["CLIENT"], Component: ClientWorkoutsPage },
+  { path: "/client/progress", roles: ["CLIENT"], Component: ClientProgressPage },
+  { path: "/client/partners", roles: ["CLIENT"], Component: ClientPartnersPage },
+  { path: "/profile", roles: ["ADMIN", "TRAINER", "CLIENT"], Component: ProfilePage }
+];
 
 const App: React.FC = () => {
   const { user } = useAuth();
 
   return (
-    <Routes>
-      <Route path="/" element={<HomeRedirect />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/unauthorized" element={<UnauthorizedPage />} />
-
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute roles={["ADMIN"]}>
-            <AdminDashboardPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/members"
-        element={
-          <ProtectedRoute roles={["ADMIN"]}>
-            <AdminMembersPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/plans"
-        element={
-          <ProtectedRoute roles={["ADMIN"]}>
-            <AdminPlansPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/payments"
-        element={
-          <ProtectedRoute roles={["ADMIN"]}>
-            <AdminPaymentsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/classes"
-        element={
-          <ProtectedRoute roles={["ADMIN"]}>
-            <AdminClassesPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/trainers"
-        element={
-          <ProtectedRoute roles={["ADMIN"]}>
-            <AdminTrainersPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/attendance"
-        element={
-          <ProtectedRoute roles={["ADMIN"]}>
-            <AdminAttendancePage />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/trainer"
-        element={
-          <ProtectedRoute roles={["TRAINER"]}>
-            <TrainerDashboardPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/trainer/clients"
-        element={
-          <ProtectedRoute roles={["TRAINER"]}>
-            <TrainerClientsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/trainer/classes"
-        element={
-          <ProtectedRoute roles={["TRAINER"]}>
-            <TrainerClassesPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/trainer/workouts"
-        element={
-          <ProtectedRoute roles={["TRAINER"]}>
-            <TrainerWorkoutsPage />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/client"
-        element={
-          <ProtectedRoute roles={["CLIENT"]}>
-            <ClientDashboardPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/client/crowd"
-        element={
-          <ProtectedRoute roles={["CLIENT"]}>
-            <ClientCrowdPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/client/plan"
-        element={
-          <ProtectedRoute roles={["CLIENT"]}>
-            <ClientPlanPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/client/rewards"
-        element={
-          <ProtectedRoute roles={["CLIENT"]}>
-            <ClientRewardsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/client/classes"
-        element={
-          <ProtectedRoute roles={["CLIENT"]}>
-            <ClientClassesPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/client/partners"
-        element={
-          <ProtectedRoute roles={["CLIENT"]}>
-            <ClientPartnersPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/client/workouts"
-        element={
-          <ProtectedRoute roles={["CLIENT"]}>
-            <ClientWorkoutsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/client/progress"
-        element={
-          <ProtectedRoute roles={["CLIENT"]}>
-            <ClientProgressPage />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute roles={["ADMIN", "TRAINER", "CLIENT"]}>
-            <ProfilePage />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route path="*" element={<Navigate to={user ? "/" : "/login"} replace />} />
-    </Routes>
+    <React.Suspense fallback={<AppLoader />}>
+      <Routes>
+        <Route path="/" element={<HomeRedirect />} />
+        <Route
+          path="/login"
+          element={
+            <PublicOnlyRoute>
+              <LoginPage />
+            </PublicOnlyRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <PublicOnlyRoute>
+              <RegisterPage />
+            </PublicOnlyRoute>
+          }
+        />
+        <Route path="/unauthorized" element={<UnauthorizedPage />} />
+        {protectedPages.map(({ path, roles, Component }) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <ProtectedRoute roles={roles}>
+                <Component />
+              </ProtectedRoute>
+            }
+          />
+        ))}
+        <Route path="*" element={<Navigate to={user ? "/" : "/login"} replace />} />
+      </Routes>
+    </React.Suspense>
   );
 };
 
 const HomeRedirect: React.FC = () => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
+  if (loading) return <AppLoader />;
+  if (!user) return <Navigate to="/login" replace />;
   if (user.role === "ADMIN") return <Navigate to="/admin" replace />;
   if (user.role === "TRAINER") return <Navigate to="/trainer" replace />;
   return <Navigate to="/client" replace />;
+};
+
+const PublicOnlyRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <AppLoader />;
+  return user ? <Navigate to="/" replace /> : <>{children}</>;
 };
 
 export default App;

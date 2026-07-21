@@ -2,6 +2,7 @@
 import path from "path";
 import fs from "fs";
 import { env } from "../config/env";
+import { ApiError } from "../utils/apiError";
 
 const uploadPath = path.resolve(process.cwd(), env.uploadDir);
 
@@ -15,8 +16,21 @@ const storage = multer.diskStorage({
   },
   filename: (_req, file, cb) => {
     const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    cb(null, `${unique}-${file.originalname}`);
+    const extension = path.extname(file.originalname).toLowerCase();
+    cb(null, `${unique}${extension}`);
   }
 });
 
-export const upload = multer({ storage });
+const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+export const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (allowedImageTypes.has(file.mimetype)) {
+      cb(null, true);
+      return;
+    }
+    cb(new ApiError(400, "Only JPEG, PNG, and WebP images are allowed"));
+  }
+});

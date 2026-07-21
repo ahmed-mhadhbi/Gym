@@ -116,7 +116,7 @@ const fallback: DashboardResponse = {
 };
 
 const AdminDashboardPage: React.FC = () => {
-  const { data } = useQuery({
+  const classicDashboard = useQuery({
     queryKey: ["admin-dashboard"],
     queryFn: () => apiRequest<DashboardResponse>("/dashboard/admin"),
     retry: 1
@@ -133,8 +133,8 @@ const AdminDashboardPage: React.FC = () => {
     retry: 1
   });
 
-  const dashboard = data ?? fallback;
-  const isFallback = !data;
+  const dashboard = classicDashboard.data ?? fallback;
+  const isFallback = classicDashboard.isError;
 
   return (
     <AppLayout title="Owner Dashboard" subtitle="What is happening now, what to fix, and what action to take" navItems={adminNav}>
@@ -146,7 +146,7 @@ const AdminDashboardPage: React.FC = () => {
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Card className="bg-slate-950 text-white">
+          <Card className="bg-[#11150e] text-white">
             <p className="text-xs uppercase tracking-[0.18em] text-white/55">People Inside Now</p>
             <p className="mt-3 text-5xl font-semibold leading-none text-primary">{smartDashboard.data?.now.peopleInside ?? "..."}</p>
             <p className="mt-3 text-sm text-white/65">Live floor pressure</p>
@@ -198,7 +198,6 @@ const AdminDashboardPage: React.FC = () => {
 
           <SmartSuggestionCard
             suggestion={smartDashboard.data?.suggestion ?? "Loading suggestion from live crowd data..."}
-            action="Create quiet-hour reward"
           />
         </div>
 
@@ -242,7 +241,7 @@ const AdminDashboardPage: React.FC = () => {
             title="Member Growth"
             description="New memberships added"
             data={dashboard.charts.memberGrowth}
-            color="#0ea5e9"
+            color="#8068f0"
           />
           <ChartCard
             title="Attendance"

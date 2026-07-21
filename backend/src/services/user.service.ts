@@ -12,7 +12,8 @@ export const userService = {
     role: Role;
     phone?: string;
   }) => {
-    const existing = await userRepository.findByEmail(input.email);
+    const email = input.email.trim().toLowerCase();
+    const existing = await userRepository.findByEmail(email);
     if (existing) {
       throw new ApiError(409, "Email already registered");
     }
@@ -20,7 +21,7 @@ export const userService = {
     const passwordHash = await hashPassword(input.password);
     const user = await userRepository.create({
       name: input.name,
-      email: input.email,
+      email,
       password: passwordHash,
       role: input.role,
       phone: input.phone
@@ -51,7 +52,10 @@ export const userService = {
   },
 
   update: async (id: string, input: { name?: string; email?: string; role?: Role; phone?: string; profileImageUrl?: string }) => {
-    const user = await userRepository.update(id, input);
+    const user = await userRepository.update(id, {
+      ...input,
+      email: input.email?.trim().toLowerCase()
+    });
     return sanitizeUser(user);
   },
 

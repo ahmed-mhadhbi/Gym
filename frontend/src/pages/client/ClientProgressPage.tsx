@@ -31,7 +31,7 @@ const ClientProgressPage: React.FC = () => {
   return (
     <AppLayout title="Progress" subtitle="Your workout story over time" navItems={clientNav}>
       <div className="space-y-5">
-        <Card className="bg-slate-950 text-white">
+        <Card className="bg-[#11150e] text-white">
           <p className="text-sm text-white/60">Demo fallback timeline</p>
           <h1 className="mt-2 text-3xl font-semibold">May is your strongest month yet.</h1>
           <div className="mt-5 grid grid-cols-3 gap-3">
@@ -43,7 +43,7 @@ const ClientProgressPage: React.FC = () => {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <ChartCard title="Weight" description="Weekly weight trend" data={weightData} />
-          <ChartCard title="Strength" description="Main lift progress" data={strengthData} color="#0ea5e9" />
+          <ChartCard title="Strength" description="Main lift progress" data={strengthData} color="#8068f0" />
         </div>
 
         <Card>

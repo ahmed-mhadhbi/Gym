@@ -16,6 +16,11 @@ export const bookingService = {
       throw new ApiError(404, "Member not found");
     }
 
+    const existingBooking = await bookingRepository.findForClassAndMember(input.classId, input.memberId);
+    if (existingBooking) {
+      throw new ApiError(409, "You are already booked for this class");
+    }
+
     const currentBookings = gymClass.bookings.length;
     if (currentBookings >= gymClass.capacity) {
       throw new ApiError(400, "Class is full");
@@ -25,6 +30,12 @@ export const bookingService = {
       gymClass: { connect: { id: input.classId } },
       member: { connect: { id: input.memberId } }
     });
+  },
+
+  getById: async (id: string) => {
+    const booking = await bookingRepository.findById(id);
+    if (!booking) throw new ApiError(404, "Booking not found");
+    return booking;
   },
 
   list: async (params: { page?: string; pageSize?: string; memberId?: string; classId?: string }) => {
@@ -48,6 +59,8 @@ export const bookingService = {
   },
 
   cancel: async (id: string) => {
+    const booking = await bookingRepository.findById(id);
+    if (!booking) throw new ApiError(404, "Booking not found");
     await bookingRepository.delete(id);
   }
 };

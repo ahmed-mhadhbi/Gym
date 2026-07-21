@@ -15,7 +15,11 @@ export const listPayments = asyncHandler(async (req: Request, res: Response) => 
 
   if (req.user?.role === Role.CLIENT) {
     const member = await memberRepository.findByUserId(req.user.id);
-    memberId = member?.id;
+    if (!member) {
+      res.status(404).json({ message: "Member profile not found" });
+      return;
+    }
+    memberId = member.id;
   }
 
   const result = await paymentService.list({

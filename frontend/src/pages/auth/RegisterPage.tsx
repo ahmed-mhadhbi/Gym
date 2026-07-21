@@ -1,20 +1,14 @@
-﻿import React from "react";
-import { motion } from "framer-motion";
+import React from "react";
+import { Link } from "react-router-dom";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
+import { AuthLayout } from "../../components/layout/AuthLayout";
 import { useAuth } from "../../hooks/useAuth";
-import { useNavigate, Link } from "react-router-dom";
+import { getErrorMessage } from "../../services/api";
 
 const RegisterPage: React.FC = () => {
   const { register } = useAuth();
-  const navigate = useNavigate();
-  const [form, setForm] = React.useState({
-    name: "",
-    email: "",
-    password: "",
-    phone: "",
-    role: "CLIENT"
-  });
+  const [form, setForm] = React.useState({ name: "", email: "", password: "", phone: "" });
   const [error, setError] = React.useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -23,82 +17,89 @@ const RegisterPage: React.FC = () => {
     setError(null);
     setIsSubmitting(true);
     try {
-      await register(form);
-      navigate("/");
-    } catch (err: any) {
-      setError(err.message ?? "Registration failed");
+      await register({ ...form, email: form.email.trim() });
+    } catch (caughtError: unknown) {
+      setError(getErrorMessage(caughtError, "Registration failed"));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-8">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-md"
-      >
-        <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card/90 shadow-soft">
-          <div className="bg-slate-950 p-6 text-white">
-            <p className="text-xs uppercase tracking-[0.3em] text-white/55">Get started</p>
-            <h1 className="mt-2 text-3xl font-semibold">Create your GymPro account</h1>
-          </div>
-          <form className="space-y-4 p-6 sm:p-8" onSubmit={handleSubmit}>
-            <div>
-              <label className="text-xs font-semibold text-mutedForeground">Full name</label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Full name" required />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-mutedForeground">Email</label>
-              <Input
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                type="email"
-                placeholder="you@gym.com"
-                required
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-mutedForeground">Password</label>
-              <Input
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                type="password"
-                placeholder="At least 8 characters"
-                required
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-mutedForeground">Phone</label>
-              <Input
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+1 555 123 4567"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-semibold text-mutedForeground">Role</label>
-              <select
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
-              >
-                <option value="CLIENT">Client</option>
-                <option value="TRAINER">Trainer</option>
-                <option value="ADMIN">Admin</option>
-              </select>
-            </div>
-            {error && <p className="text-sm text-red-500">{error}</p>}
-            <Button type="submit" className="w-full" disabled={isSubmitting}>{isSubmitting ? "Creating..." : "Create Account"}</Button>
-          <p className="pt-2 text-sm text-mutedForeground">
-            Already have an account? <Link to="/login" className="text-primary">Sign in</Link>
-          </p>
-          </form>
+    <AuthLayout
+      eyebrow="Member sign-up"
+      title="Start your strongest chapter."
+      description="Create your secure member account. Coach and owner access is assigned by your gym administrator."
+    >
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <div>
+          <label htmlFor="register-name" className="text-sm font-bold">Full name</label>
+          <Input
+            id="register-name"
+            className="mt-2"
+            value={form.name}
+            onChange={(event) => setForm({ ...form, name: event.target.value })}
+            autoComplete="name"
+            placeholder="Your full name"
+            minLength={2}
+            required
+          />
         </div>
-      </motion.div>
-    </div>
+        <div>
+          <label htmlFor="register-email" className="text-sm font-bold">Email address</label>
+          <Input
+            id="register-email"
+            className="mt-2"
+            value={form.email}
+            onChange={(event) => setForm({ ...form, email: event.target.value })}
+            type="email"
+            autoComplete="email"
+            placeholder="you@gym.com"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="register-password" className="text-sm font-bold">Password</label>
+          <Input
+            id="register-password"
+            className="mt-2"
+            value={form.password}
+            onChange={(event) => setForm({ ...form, password: event.target.value })}
+            type="password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            minLength={8}
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="register-phone" className="text-sm font-bold">Phone <span className="font-medium text-mutedForeground">(optional)</span></label>
+          <Input
+            id="register-phone"
+            className="mt-2"
+            value={form.phone}
+            onChange={(event) => setForm({ ...form, phone: event.target.value })}
+            type="tel"
+            autoComplete="tel"
+            placeholder="+216 00 000 000"
+          />
+        </div>
+        {error ? (
+          <p role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-sm font-semibold text-rose-700 dark:text-rose-300">
+            {error}
+          </p>
+        ) : null}
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? "Creating account…" : "Create member account"}
+        </Button>
+      </form>
+      <p className="mt-7 text-center text-sm text-mutedForeground">
+        Already have an account?{" "}
+        <Link to="/login" className="font-bold text-foreground underline decoration-primary decoration-2 underline-offset-4">
+          Sign in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

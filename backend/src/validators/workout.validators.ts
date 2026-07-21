@@ -1,4 +1,5 @@
-﻿import { z } from "zod";
+import { z } from "zod";
+import { dateStringSchema } from "./date.validators";
 
 const exerciseSchema = z.object({
   name: z.string().min(1),
@@ -10,11 +11,11 @@ const exerciseSchema = z.object({
 
 export const createWorkoutSchema = z.object({
   body: z.object({
-    trainerId: z.string().uuid(),
+    trainerId: z.string().uuid().optional(),
     memberId: z.string().uuid(),
     name: z.string().min(2),
     description: z.string().optional(),
-    date: z.string(),
+    date: dateStringSchema,
     exercises: z.array(exerciseSchema).optional()
   })
 });
@@ -23,7 +24,7 @@ export const updateWorkoutSchema = z.object({
   body: z.object({
     name: z.string().min(2).optional(),
     description: z.string().optional(),
-    date: z.string().optional(),
+    date: dateStringSchema.optional(),
     exercises: z.array(exerciseSchema).optional()
   })
 });

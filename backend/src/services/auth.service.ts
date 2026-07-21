@@ -9,10 +9,10 @@ export const authService = {
     name: string;
     email: string;
     password: string;
-    role: Role;
     phone?: string;
   }) => {
-    const existing = await userRepository.findByEmail(input.email);
+    const email = input.email.trim().toLowerCase();
+    const existing = await userRepository.findByEmail(email);
     if (existing) {
       throw new ApiError(409, "Email already registered");
     }
@@ -20,9 +20,9 @@ export const authService = {
     const passwordHash = await hashPassword(input.password);
     const user = await userRepository.create({
       name: input.name,
-      email: input.email,
+      email,
       password: passwordHash,
-      role: input.role,
+      role: Role.CLIENT,
       phone: input.phone
     });
 
@@ -31,7 +31,7 @@ export const authService = {
   },
 
   login: async (email: string, password: string) => {
-    const user = await userRepository.findByEmail(email);
+    const user = await userRepository.findByEmail(email.trim().toLowerCase());
     if (!user) {
       throw new ApiError(401, "Invalid credentials");
     }

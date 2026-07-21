@@ -33,7 +33,7 @@ const AdminAttendancePage: React.FC = () => {
           </Card>
         ) : null}
         {isLoading ? <LoadingState label="Loading attendance" /> : null}
-        {!isLoading && attendance.length === 0 ? (
+        {!isLoading && !isError && attendance.length === 0 ? (
           <EmptyState title="No attendance records" description="Check-ins will appear here as members enter the gym." />
         ) : null}
         <div className="space-y-3 md:hidden">

@@ -1,12 +1,14 @@
 ﻿import React from "react";
-import { User } from "../types/models";
+import type { User } from "../types/models";
 import { authService } from "../services/auth";
+import { getDemoUser, getDemoUserFromToken } from "../services/demo";
+import type { ApiError } from "../services/api";
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (payload: { name: string; email: string; password: string; role: string; phone?: string }) => Promise<void>;
+  register: (payload: { name: string; email: string; password: string; phone?: string }) => Promise<void>;
   logout: () => void;
 }
 
@@ -23,6 +25,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
+    const demoUser = getDemoUserFromToken(token);
+    if (demoUser) {
+      setUser(demoUser);
+      setLoading(false);
+      return;
+    }
+
     authService
       .me()
       .then((data) => setUser(data.user))
@@ -33,13 +42,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .finally(() => setLoading(false));
   }, []);
 
+  React.useEffect(() => {
+    const handleUnauthorized = () => setUser(null);
+    window.addEventListener("gympro:unauthorized", handleUnauthorized);
+    return () => window.removeEventListener("gympro:unauthorized", handleUnauthorized);
+  }, []);
+
   const login = async (email: string, password: string) => {
-    const result = await authService.login(email, password);
-    localStorage.setItem("token", result.token);
-    setUser(result.user);
+    try {
+      const result = await authService.login(email, password);
+      localStorage.setItem("token", result.token);
+      setUser(result.user);
+    } catch (error: unknown) {
+      const demoUser = getDemoUser(email, password);
+      if (!demoUser || (error as ApiError).status === 401) throw error;
+      localStorage.setItem("token", `demo:${demoUser.role}`);
+      setUser(demoUser);
+    }
   };
 
-  const register = async (payload: { name: string; email: string; password: string; role: string; phone?: string }) => {
+  const register = async (payload: { name: string; email: string; password: string; phone?: string }) => {
     const result = await authService.register(payload);
     localStorage.setItem("token", result.token);
     setUser(result.user);

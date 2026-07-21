@@ -1,29 +1,44 @@
-﻿import React from "react";
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
 import { AppLayout } from "../../components/layout/AppLayout";
 import { trainerNav } from "./trainerNav";
-import { Button } from "../../components/ui/Button";
+import { Avatar } from "../../components/ui/Avatar";
+import { Badge } from "../../components/ui/Badge";
+import { Card, CardDescription, CardTitle } from "../../components/ui/Card";
+import { EmptyState, LoadingState } from "../../components/smart/SmartGymUI";
+import { apiRequest } from "../../services/api";
+import { Member } from "../../types/models";
 
 const TrainerClientsPage: React.FC = () => {
-  const clients = [
-    { name: "Jamie S.", goal: "Strength", progress: "On track" },
-    { name: "Lina M.", goal: "Fat loss", progress: "Weekly check-in" },
-    { name: "Chris P.", goal: "Mobility", progress: "Needs update" }
-  ];
+  const members = useQuery({
+    queryKey: ["trainer-members"],
+    queryFn: () => apiRequest<{ items: Member[] }>("/members?pageSize=100")
+  });
+  const items = members.data?.items ?? [];
 
   return (
-    <AppLayout title="My Clients" subtitle="Track progress and adjust plans" navItems={trainerNav}>
-      <div className="grid gap-4 md:grid-cols-2">
-        {clients.map((client) => (
-          <div key={client.name} className="rounded-2xl border border-border bg-card p-5">
-            <h4 className="text-lg font-semibold">{client.name}</h4>
-            <p className="text-sm text-mutedForeground">Goal: {client.goal}</p>
-            <p className="mt-2 text-xs text-mutedForeground">{client.progress}</p>
-            <div className="mt-4 flex gap-2">
-              <Button variant="outline">Update Progress</Button>
-              <Button variant="ghost">Assign Workout</Button>
-            </div>
-          </div>
-        ))}
+    <AppLayout title="Member Roster" subtitle="Membership status and training access at a glance" navItems={trainerNav}>
+      <div className="space-y-4">
+        {members.isError ? <Card className="border-amber-500/35 bg-amber-500/10"><CardTitle>Could not load members</CardTitle><CardDescription>Try again when the connection is restored.</CardDescription></Card> : null}
+        {members.isLoading ? <LoadingState label="Loading members" /> : null}
+        {!members.isLoading && !members.isError && !items.length ? <EmptyState title="No members found" description="Active gym members will appear here." /> : null}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {items.map((member) => (
+            <Card key={member.id}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar name={member.user?.name ?? "Member"} src={member.user?.profileImageUrl} />
+                  <div className="min-w-0"><CardTitle className="truncate">{member.user?.name ?? "Member"}</CardTitle><CardDescription className="truncate">{member.user?.email ?? member.userId}</CardDescription></div>
+                </div>
+                <Badge variant={member.status === "ACTIVE" ? "success" : "warning"}>{member.status}</Badge>
+              </div>
+              <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+                <div className="rounded-xl bg-muted/40 p-3"><p className="text-xs text-mutedForeground">Plan</p><p className="mt-1 truncate font-bold">{member.membershipPlan?.name ?? "Membership"}</p></div>
+                <div className="rounded-xl bg-muted/40 p-3"><p className="text-xs text-mutedForeground">Ends</p><p className="mt-1 font-bold">{new Date(member.endDate).toLocaleDateString()}</p></div>
+              </div>
+            </Card>
+          ))}
+        </div>
       </div>
     </AppLayout>
   );

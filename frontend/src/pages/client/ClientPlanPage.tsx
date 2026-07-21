@@ -6,13 +6,15 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card, CardDescription, CardTitle } from "../../components/ui/Card";
 import { CrowdStatusBadge, EmptyState, LoadingState } from "../../components/smart/SmartGymUI";
-import { apiRequest } from "../../services/api";
+import { localDateTimeToIso, toDateInputValue } from "../../utils/date";
+import { apiRequest, getErrorMessage } from "../../services/api";
 import { CrowdToday, CrowdWeek, PlannedVisitsResponse } from "../../types/smartGym";
 
 const ClientPlanPage: React.FC = () => {
   const queryClient = useQueryClient();
   const [selectedDate, setSelectedDate] = React.useState(defaultPlannerDate());
   const [selectedHour, setSelectedHour] = React.useState("11:00");
+  const [actionError, setActionError] = React.useState<string | null>(null);
   const [success, setSuccess] = React.useState<string | null>(null);
 
   const crowdToday = useQuery({
@@ -35,10 +37,12 @@ const ClientPlanPage: React.FC = () => {
         body: JSON.stringify({ plannedStartTime })
       }),
     onSuccess: () => {
+      setActionError(null);
       setSuccess(`You planned ${formatFullPlan(toIsoDateTime(selectedDate, selectedHour))}.`);
       queryClient.invalidateQueries({ queryKey: ["member-planned-visits"] });
       queryClient.invalidateQueries({ queryKey: ["member-crowd-week"] });
-    }
+    },
+    onError: (error: unknown) => setActionError(getErrorMessage(error, "Could not save this plan"))
   });
 
   const cancelPlan = useMutation({
@@ -47,10 +51,12 @@ const ClientPlanPage: React.FC = () => {
         method: "PATCH"
       }),
     onSuccess: () => {
+      setActionError(null);
       setSuccess(null);
       queryClient.invalidateQueries({ queryKey: ["member-planned-visits"] });
       queryClient.invalidateQueries({ queryKey: ["member-crowd-week"] });
-    }
+    },
+    onError: (error: unknown) => setActionError(getErrorMessage(error, "Could not cancel this plan"))
   });
 
   const insight = getSelectedInsight(crowdWeek.data, selectedDate, selectedHour) ?? getSelectedInsightFromToday(crowdToday.data, selectedHour);
@@ -59,7 +65,12 @@ const ClientPlanPage: React.FC = () => {
   return (
     <AppLayout title="Plan Workout" subtitle="Pick a smarter training window" navItems={clientNav}>
       <div className="space-y-5">
-        <Card className="bg-slate-950 text-white">
+        {actionError ? (
+          <p role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-700 dark:text-rose-300">
+            {actionError}
+          </p>
+        ) : null}
+        <Card className="bg-[#11150e] text-white">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm text-white/60">Next session</p>
@@ -95,7 +106,7 @@ const ClientPlanPage: React.FC = () => {
               <input
                 className="mt-2 min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm"
                 type="date"
-                min={new Date().toISOString().slice(0, 10)}
+                min={toDateInputValue(new Date())}
                 value={selectedDate}
                 onChange={(event) => setSelectedDate(event.target.value)}
               />
@@ -143,7 +154,7 @@ const ClientPlanPage: React.FC = () => {
                 const tomorrow = new Date();
                 tomorrow.setDate(tomorrow.getDate() + 1);
                 tomorrow.setHours(11, 0, 0, 0);
-                setSelectedDate(tomorrow.toISOString().slice(0, 10));
+                setSelectedDate(toDateInputValue(tomorrow));
                 setSelectedHour("11:00");
                 createPlan.mutate(tomorrow.toISOString());
               }}
@@ -173,10 +184,10 @@ const getSelectedInsightFromToday = (today: CrowdToday | undefined, selectedHour
 const defaultPlannerDate = () => {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
-  return tomorrow.toISOString().slice(0, 10);
+  return toDateInputValue(tomorrow);
 };
 
-const toIsoDateTime = (date: string, hour: string) => new Date(`${date}T${hour}:00`).toISOString();
+const toIsoDateTime = localDateTimeToIso;
 
 const formatFullPlan = (value: string) =>
   new Intl.DateTimeFormat(undefined, {
